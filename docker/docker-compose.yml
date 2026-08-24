@@ -1,0 +1,31 @@
+version: '3.8'
+
+services:
+  forge-api:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile.api
+    ports:
+      - "8000:8000"
+    environment:
+      - ENVIRONMENT=development
+      - DATABASE_URL=sqlite+aiosqlite:///./forge_dev.db
+      - STORAGE_PROVIDER=local
+      - QUEUE_PROVIDER=local
+      - MODEL_PROVIDER=mock
+    volumes:
+      - ../storage_data:/app/storage_data
+
+  forge-postgres:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: forge
+      POSTGRES_PASSWORD: forge_password
+      POSTGRES_DB: forge_db
+    ports:
+      - "5432:5432"
+
+  forge-redis:
+    image: redis:7-alpine
+    ports:
+      - "6379:6379"
